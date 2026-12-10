@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Low-level design progress</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1c1c1a;--muted:#6b6b65;--line:#e4e4de;--track:#ecece6;
+  --done:#1f8a4c;--review:#c2410c;--learning:#b7860b}
+@media (prefers-color-scheme:dark){:root{--bg:#121211;--card:#1b1b19;--ink:#ececE6;--muted:#98988f;
+  --line:#2d2d29;--track:#2a2a26;--done:#3fbf74;--review:#f08650;--learning:#e0b43a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:17px;margin:36px 0 12px}
+.muted{color:var(--muted)}
+.bar{height:8px;background:var(--track);border-radius:99px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0 16px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat,details,.next,.log{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.stat{padding:12px 14px}
+.stat b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:13px}
+.next{padding:14px 16px;margin-top:16px}
+.next b{display:block;font-size:17px}
+details{margin-bottom:8px;padding:12px 16px}
+summary{cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+.row{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+.row span:last-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+ul{list-style:none;padding:0;margin:12px 0 0}
+li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);flex:none}
+.done .dot{background:var(--done);border-color:var(--done)}
+.review .dot{background:var(--review);border-color:var(--review)}
+.learning .dot{background:var(--learning);border-color:var(--learning)}
+li small{margin-left:auto;color:var(--muted);text-align:right}
+.log{padding:2px 16px}
+.log ul{margin:0}
+.log li:first-child{border-top:0}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;overflow-x:auto}
+.heat i{background:var(--track);border-radius:3px}
+.heat i.on{background:var(--done)}
+</style>
+</head>
+<body>
+<main>
+<h1>Low-level design progress</h1>
+<div class="muted" id="sub"></div>
+<div class="stats" id="stats"></div>
+<div class="bar" id="overall"></div>
+<div class="next" id="next"></div>
+<h2>Study days</h2>
+<div class="heat" id="heat"></div>
+<h2>Roadmap</h2>
+<div id="phases"></div>
+<h2>Recent sessions</h2>
+<div class="log"><ul id="log"></ul></div>
+</main>
+<script>
+const D = {"phases": [{"title": "OOP foundations", "goal": "Think in classes, interfaces and the four pillars.", "topics": [{"title": "How to Learn Low-Level Design", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Classes and Objects", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Enums", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Interfaces", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Encapsulation", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Abstraction", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Inheritance", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Polymorphism", "kind": "lesson", "status": "todo", "quiz": null, "date": null}]}, {"title": "Relationships and diagrams", "goal": "Connect classes correctly and draw them.", "topics": [{"title": "Association", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Aggregation", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Composition", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Dependency", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Class Diagram", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Sequence Diagram", "kind": "lesson", "status": "todo", "quiz": null, "date": null}]}, {"title": "Design principles", "goal": "Judge whether a design is good.", "topics": [{"title": "DRY", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "KISS", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "YAGNI", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "SOLID in Pictures", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "SOLID in Code", "kind": "lesson", "status": "todo", "quiz": null, "date": null}]}, {"title": "Creational patterns and your first designs", "goal": "Control how objects get made, then design something end to end.", "topics": [{"title": "How to Answer a LLD Interview Problem", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Singleton", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Factory Method", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Abstract Factory", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Builder", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Prototype", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Parking Lot", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Logging Framework", "kind": "problem", "status": "todo", "quiz": null, "date": null}]}, {"title": "Core behavioral patterns", "goal": "The patterns interviews lean on most.", "topics": [{"title": "Strategy", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Observer", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "State", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Command", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Template Method", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Vending Machine", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Coffee Vending Machine", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Traffic Signal Control System", "kind": "problem", "status": "todo", "quiz": null, "date": null}]}, {"title": "Structural patterns", "goal": "Compose objects into larger structures.", "topics": [{"title": "Adapter", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Decorator", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Facade", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Composite", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Proxy", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Bridge", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Flyweight", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Stack Overflow", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Task Management System", "kind": "problem", "status": "todo", "quiz": null, "date": null}]}, {"title": "Remaining patterns and UML", "goal": "Finish the catalogue.", "topics": [{"title": "Chain of Responsibility", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Iterator", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Mediator", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Memento", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Visitor", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Use Case Diagram", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Activity Diagram", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "State Machine Diagram", "kind": "lesson", "status": "todo", "quiz": null, "date": null}]}, {"title": "Concurrency concepts", "goal": "Threads, locks and the ways they go wrong.", "topics": [{"title": "Introduction to Concurrency", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Concurrency vs Parallelism", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Processes vs Threads", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Thread Lifecycle and States", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Race Conditions and Critical Sections", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Mutex (Mutual Exclusion)", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Semaphores", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Condition Variables", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Coarse-grained vs Fine-grained Locking", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Reentrant Locks", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Try-Lock and Timed Locking", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Compare-and-Swap (CAS)", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Deadlock", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Livelock", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Signaling Pattern", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Thread Pool Pattern", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Producer-Consumer Pattern", "kind": "lesson", "status": "todo", "quiz": null, "date": null}, {"title": "Reader-Writer Pattern", "kind": "lesson", "status": "todo", "quiz": null, "date": null}]}, {"title": "Concurrency problems", "goal": "Write thread-safe code yourself.", "topics": [{"title": "Print FooBar Alternately", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Print Zero Even Odd", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Fizz Buzz Multithreaded", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Building H2O Molecule", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Design Thread-Safe Blocking Queue", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Design Thread-Safe Cache with TTL", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Design Concurrent HashMap", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Design Concurrent Bloom Filter", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Multi-threaded Merge Sort", "kind": "problem", "status": "todo", "quiz": null, "date": null}]}, {"title": "Medium design problems", "goal": "Mock interviews at medium difficulty.", "topics": [{"title": "LRU Cache", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Tic Tac Toe", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "ATM", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Elevator System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Pub Sub System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Library Management System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Car Rental System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Hotel Management System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Concert Ticket Booking", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Digital Wallet", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Online Auction System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Restaurant Management System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Airline Management System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "LinkedIn", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Social Network", "kind": "problem", "status": "todo", "quiz": null, "date": null}]}, {"title": "Hard design problems", "goal": "Mock interviews at full difficulty.", "topics": [{"title": "Snake and Ladder", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Splitwise", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Chess Game", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Movie Ticket Booking System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Online Shopping System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Ride Sharing Service", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Food Delivery Service", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Music Streaming Service", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Course Registration System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "Stock Brokerage System", "kind": "problem", "status": "todo", "quiz": null, "date": null}, {"title": "CricInfo", "kind": "problem", "status": "todo", "quiz": null, "date": null}]}], "sessions": [], "utcOffsetMinutes": 330};
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const LABEL = {done:'Done', review:'Needs review', learning:'In progress', todo:'Not started'};
+const all = D.phases.flatMap(p => p.topics);
+const count = (list, s) => list.filter(t => t.status === s).length;
+const done = count(all, 'done');
+
+const iso = d => d.toISOString().slice(0, 10);
+const today = new Date(Date.now() + D.utcOffsetMinutes * 60000);
+const back = n => iso(new Date(today.getTime() - n * 86400000));
+const days = new Set(D.sessions.map(s => s.date));
+// a streak stays alive until a whole day is missed
+let streak = 0;
+for (let i = days.has(back(0)) ? 0 : 1; days.has(back(i)); i++) streak++;
+const quizzes = D.sessions.filter(s => s.quiz);
+const avg = quizzes.length ? Math.round(100 * quizzes.reduce((a, s) => a + s.quiz[0] / s.quiz[1], 0) / quizzes.length) + '%' : '–';
+
+$('sub').textContent = `${done} of ${all.length} topics done` + (D.sessions.length ? ` · last studied ${D.sessions.at(-1).date}` : '');
+for (const [v, k] of [[Math.round(100 * done / all.length) + '%', 'complete'], [streak, 'day streak'], [D.sessions.length, 'sessions'], [avg, 'average quiz score']]) {
+  const c = el('div', 'stat'); c.append(el('b', '', v), el('span', '', k)); $('stats').append(c);
+}
+function fill(bar, list) {
+  for (const s of ['done', 'review', 'learning']) {
+    const i = el('i'); i.style.width = 100 * count(list, s) / list.length + '%'; i.style.background = `var(--${s})`; bar.append(i);
+  }
+}
+fill($('overall'), all);
+
+const up = all.find(t => t.status === 'learning') || all.find(t => t.status === 'todo');
+$('next').append(el('span', 'muted', 'Up next'), el('b', '', up ? up.title : 'Roadmap complete'));
+
+const start = new Date(today.getTime() - (25 * 7 + today.getUTCDay()) * 86400000);
+for (let d = start; iso(d) <= iso(today); d = new Date(d.getTime() + 86400000)) {
+  const c = el('i', days.has(iso(d)) ? 'on' : ''); c.title = iso(d) + (days.has(iso(d)) ? ' · studied' : ''); $('heat').append(c);
+}
+
+D.phases.forEach((p, n) => {
+  const box = el('details'), head = el('summary'), row = el('div', 'row'), bar = el('div', 'bar'), ul = el('ul');
+  box.open = p.topics.includes(up);
+  row.append(el('span', '', `${n + 1}. ${p.title}`), el('span', '', `${count(p.topics, 'done')}/${p.topics.length}`));
+  fill(bar, p.topics); head.append(row, bar);
+  for (const t of p.topics) {
+    const li = el('li', t.status), dot = el('span', 'dot'); dot.title = LABEL[t.status];
+    const info = t.status === 'todo' ? (t.kind === 'problem' ? 'design problem' : '') :
+      LABEL[t.status] + (t.quiz ? ` · quiz ${t.quiz[0]}/${t.quiz[1]}` : '');
+    li.append(dot, el('span', '', t.title), el('small', '', info)); ul.append(li);
+  }
+  box.append(head, ul); $('phases').append(box);
+});
+
+for (const s of D.sessions.slice(-10).reverse()) {
+  const li = el('li');
+  li.append(el('span', '', s.title + (s.partial ? ' (partial)' : '')), el('small', '', (s.quiz ? `quiz ${s.quiz[0]}/${s.quiz[1]} · ` : '') + s.date));
+  $('log').append(li);
+}
+if (!D.sessions.length) $('log').append(el('li', 'muted', 'No sessions yet.'));
+</script>
+</body>
+</html>
